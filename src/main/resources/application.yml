@@ -9,6 +9,7 @@ spring:
     consumer:
       group-id: curso-kafka-group
       auto-offset-reset: earliest
+      max-poll-records: 10
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
