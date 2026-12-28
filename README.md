@@ -31,9 +31,39 @@ curl http://localhost:8080/api/messages
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/api/messages` | Envía `{"message": "...", "key": "..."}` al topic |
+| `POST` | `/api/messages` | Envía `{"message": "...", "key": "..."}` al topic (síncrono) |
+| `POST` | `/api/messages/async` | Envía de forma asíncrona, devuelve `202 Accepted` inmediatamente |
 | `GET` | `/api/messages` | Últimos mensajes recibidos por el consumer |
 | `GET` | `/actuator/health` | Salud de la aplicación |
+
+### Envío asíncrono
+
+`POST /api/messages/async` acepta un cuerpo opcional con `callbackUrl`:
+
+```bash
+curl -X POST http://localhost:8080/api/messages/async \
+  -H "Content-Type: application/json" \
+  -d '{"message": "hola async", "key": "demo", "callbackUrl": "https://tu-servidor/webhook"}'
+```
+
+El endpoint devuelve `202 Accepted` inmediatamente sin esperar al broker. Si se indica `callbackUrl`, se le notifica el resultado (éxito o error) mediante un POST.
+
+## Consumer en batch (lazy-start)
+
+El consumer lee mensajes en **lotes de hasta 10 registros** por poll (`spring.kafka.consumer.max-poll-records=10`) y arranca en **modo lazy**: permanece desactivado hasta que se publica el primer mensaje, momento en el que el producer inicia el contenedor de escucha. Esto evita que el consumer quede ocioso esperando mensajes.
+
+Se procesan los lotes con **3 hilos de concurrencia** (`factory.setConcurrency(3)`).
+
+La configuración relevante está en `application.yml`:
+
+```yaml
+spring:
+  kafka:
+    listener:
+      batch-listener: true
+    consumer:
+      max-poll-records: 10
+```
 
 ## Configuración
 
