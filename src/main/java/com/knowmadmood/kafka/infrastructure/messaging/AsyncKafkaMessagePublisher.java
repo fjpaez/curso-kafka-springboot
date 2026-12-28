@@ -1,14 +1,14 @@
 package com.knowmadmood.kafka.infrastructure.messaging;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Component;
+
 import com.knowmadmood.kafka.domain.model.PublishedMessage;
 import com.knowmadmood.kafka.domain.port.AsyncMessagePublisher;
 import com.knowmadmood.kafka.domain.port.PublishCallback;
 import com.knowmadmood.kafka.infrastructure.config.KafkaTopicProperties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
-import org.springframework.stereotype.Component;
 
 /**
  * Adaptador de salida asíncrono: publica sobre Kafka sin bloquear y notifica
