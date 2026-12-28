@@ -1,0 +1,6 @@
+plugins {
+    // Permite a Gradle descargar automáticamente el JDK 25 del toolchain si no está instalado.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'curso-kafka-springboot'
