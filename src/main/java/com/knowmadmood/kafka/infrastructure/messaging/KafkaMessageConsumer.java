@@ -26,7 +26,7 @@ public class KafkaMessageConsumer {
         this.repository = repository;
     }
 
-    @KafkaListener(topics = "${app.kafka.topic}", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(id="autostart", autoStartup = "false", topics = "${app.kafka.topic}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(List<ConsumerRecord<String, String>> records) {
         int received = 0;
         for (var record : records) {

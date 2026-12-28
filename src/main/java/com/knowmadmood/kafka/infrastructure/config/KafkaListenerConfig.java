@@ -20,6 +20,7 @@ public class KafkaListenerConfig {
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory);
         factory.setBatchListener(true);
+        factory.setConcurrency(3); // Número de hilos para procesar mensajes en paralelo
         return factory;
     }
 }

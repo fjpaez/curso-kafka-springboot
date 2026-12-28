@@ -1,16 +1,19 @@
 package com.knowmadmood.kafka.infrastructure.messaging;
 
-import com.knowmadmood.kafka.domain.model.PublishedMessage;
-import com.knowmadmood.kafka.domain.port.MessagePublisher;
-import com.knowmadmood.kafka.infrastructure.config.KafkaTopicProperties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
+
+import com.knowmadmood.kafka.domain.model.PublishedMessage;
+import com.knowmadmood.kafka.domain.port.MessagePublisher;
+import com.knowmadmood.kafka.infrastructure.config.KafkaTopicProperties;
 
 /**
  * Adaptador de salida: implementa {@link MessagePublisher} sobre Kafka,
@@ -24,11 +27,13 @@ public class KafkaMessagePublisher implements MessagePublisher {
 
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final KafkaTopicProperties topicProperties;
+    private final KafkaListenerEndpointRegistry listenerRegistry;
 
     public KafkaMessagePublisher(KafkaTemplate<String, String> kafkaTemplate,
-            KafkaTopicProperties topicProperties) {
+            KafkaTopicProperties topicProperties, KafkaListenerEndpointRegistry listenerRegistry) {
         this.kafkaTemplate = kafkaTemplate;
         this.topicProperties = topicProperties;
+        this.listenerRegistry = listenerRegistry;
     }
 
     @Override
@@ -40,6 +45,7 @@ public class KafkaMessagePublisher implements MessagePublisher {
             var metadata = result.getRecordMetadata();
             log.info("Mensaje enviado a topic={} partition={} offset={}",
                     metadata.topic(), metadata.partition(), metadata.offset());
+            listenerRegistry.getListenerContainer("autostart").start();
             return new PublishedMessage(metadata.topic(), metadata.partition(), metadata.offset());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
